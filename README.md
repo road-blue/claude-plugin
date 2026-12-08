@@ -38,6 +38,12 @@ If you stop halfway, run `/road-blue:setup` again: it picks up where you left of
 - Node.js 18 or later and git
 - A repository with one JavaScript or TypeScript app at its root (Next.js, Vite or Node, with npm, pnpm or yarn). Monorepos are not supported yet.
 
+## Help, and engineers on demand
+
+Questions, setup help and feature requests: the [road.blue Discord server](https://discord.gg/JSnnpNPs9).
+
+road.blue's next services are AI reviews, then AI harness configuration (setting up the AI coding tools you build with so they write code that passes review), then AI fixes. Until they are in road.blue, you can order a top-tier engineer on the Discord server to do any of them on your repository, paid by the hour.
+
 ## Privacy
 
 The plugin reads your repository and GitHub through `git` and `gh` on your machine. It sends nothing to road.blue itself. The SonarQube Cloud token goes from your browser straight to road.blue's platform. See [road.blue's security page](https://road-blue-app.fly.dev/security) for how road.blue handles your data.
