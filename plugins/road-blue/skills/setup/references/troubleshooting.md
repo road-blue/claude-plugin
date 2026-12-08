@@ -51,7 +51,7 @@ Messages like "The saved SonarQube Cloud token is not allowed to administer proj
 
 - The token must be a **personal access token** of a user who **administers** the SonarQube Cloud organization. A token from someone with fewer rights can't create projects or webhooks.
 - The organization key must be the one the token's user administers. Keys are lower case; check it with the `organizations/search` call from step 3.
-- Tokens can expire or be revoked. They create a new one at https://sonarcloud.io/account/security and paste it on the platform: the home page while it asks for a connection, otherwise Settings → **Replace the token**. Then click **Retry setup** on the repository if it shows "Setup failed".
+- Tokens can expire or be revoked. They create a new one at https://sonarcloud.io/account/access-tokens, with **Expires in** set to **No expiration**, and paste it on the platform: the home page while it asks for a connection, otherwise Settings → **Replace the token**. Then click **Retry setup** on the repository if it shows "Setup failed".
 
 ## The SonarQube Cloud scan fails in the workflow
 

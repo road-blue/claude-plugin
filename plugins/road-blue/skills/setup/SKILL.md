@@ -13,7 +13,7 @@ Your job is to get the customer from nothing to their first road.blue comment, w
 
 - road.blue platform: https://road-blue-app.fly.dev (sign in, install, connect SonarQube Cloud, see each repository's status)
 - GitHub App page: https://github.com/apps/road-blue
-- SonarQube Cloud: https://sonarcloud.io, tokens at https://sonarcloud.io/account/security
+- SonarQube Cloud: https://sonarcloud.io/login, tokens at https://sonarcloud.io/account/access-tokens
 - Security and data handling: https://road-blue-app.fly.dev/security
 
 To open a link for the customer, use `open <url>` on macOS, `xdg-open <url>` on Linux or `start <url>` on Windows. Always print the link as well, in case the browser does not open.
@@ -100,10 +100,10 @@ Explain: SonarQube Cloud does the code analysis. The organization is the custome
 
 Guide them through these steps one at a time. The platform shows the same steps.
 
-1. Open https://sonarcloud.io, click **Log in**, then **GitHub**, with the same GitHub account.
-2. Click **+** (top right) → **Create new organization** → **Import from GitHub**, and pick **the same account that owns this repository**. GitHub asks them to install SonarQube Cloud's own app: allow it on the same repositories. Choose the **Free** plan and click **Create organization**.
+1. Open https://sonarcloud.io/login and click **GitHub**, with the same GitHub account they signed in to road.blue with.
+2. Click **+** (top right) → **Create new organization**, then **GitHub**. GitHub asks where to install SonarQube Cloud's own app: pick **the same account that owns this repository** (where they installed road.blue) and allow it on the same repositories. Back in SonarQube Cloud, choose the **Free** plan and click **Create organization**.
 3. **Important:** on the next screen, **Analyze projects**, they should *not* import or analyze the repository. road.blue creates the project itself. Importing it there turns on SonarQube's *Automatic Analysis*, which blocks the analysis road.blue runs in GitHub Actions. If they already did it, that's usually fine: setup turns Automatic Analysis off again.
-4. Ask for the **organization key**. It's under the organization's name, and in the address bar: `sonarcloud.io/organizations/<key>`. The key isn't secret, so they can paste it here. Check that it exists:
+4. Ask for the **organization key**. It's in the address bar of the organization's pages, `sonarcloud.io/organizations/<key>`, and in the organization's menu under **Organization settings**, in the **Key** field. The key isn't secret, so they can paste it here. Check that it exists:
 
    ```sh
    curl -s "https://sonarcloud.io/api/organizations/search?organizations=<key>"
@@ -115,7 +115,7 @@ If they already have a SonarQube Cloud organization for this GitHub account, the
 
 ### 4. Connect SonarQube Cloud on the platform
 
-1. Ask them to create a personal access token at https://sonarcloud.io/account/security (My Account → Security). Name it e.g. `road.blue` and click **Generate token**. SonarQube shows it only once.
+1. Ask them to create a personal access token at https://sonarcloud.io/account/access-tokens (My account → Access tokens). Under **Personal Tokens**, they type a name such as `road.blue`, set **Expires in** to **No expiration** and click **Generate Token**. A token that expires stops their reports when it does. SonarQube shows it only once, so they copy it right away.
 2. On the road.blue platform home page, under **Connect SonarQube Cloud**, they paste the **organization key** and the **token**, then save. The token must belong to an administrator of that organization, which they are if they created it.
 3. Remind them: paste the token in the platform, not in this chat.
 
