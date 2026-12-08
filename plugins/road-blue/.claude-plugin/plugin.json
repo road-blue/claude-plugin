@@ -1,0 +1,17 @@
+{
+  "name": "road-blue",
+  "version": "0.1.0",
+  "description": "Set up road.blue on your GitHub repository: plain-English code quality comments and a \"Code quality\" check on every pull request, powered by your own SonarQube Cloud organization.",
+  "author": {
+    "name": "road.blue"
+  },
+  "homepage": "https://road-blue-app.fly.dev",
+  "keywords": [
+    "code-quality",
+    "sonarqube",
+    "github",
+    "pull-requests",
+    "setup"
+  ],
+  "repository": "https://github.com/road-blue/claude-plugin"
+}

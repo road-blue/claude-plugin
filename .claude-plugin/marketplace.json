@@ -1,0 +1,14 @@
+{
+  "name": "road-blue",
+  "owner": { "name": "road.blue" },
+  "metadata": {
+    "description": "Claude Code plugins from road.blue."
+  },
+  "plugins": [
+    {
+      "name": "road-blue",
+      "source": "./plugins/road-blue",
+      "description": "Set up road.blue on your GitHub repository, guided step by step: install the GitHub App, connect SonarQube Cloud, merge the setup pull request and see your first code quality comment."
+    }
+  ]
+}
