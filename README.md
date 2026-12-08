@@ -41,3 +41,7 @@ If you stop halfway, run `/road-blue:setup` again: it picks up where you left of
 ## Privacy
 
 The plugin reads your repository and GitHub through `git` and `gh` on your machine. It sends nothing to road.blue itself. The SonarQube Cloud token goes from your browser straight to road.blue's platform. See [road.blue's security page](https://road-blue-app.fly.dev/security) for how road.blue handles your data.
+
+## License
+
+[MIT](LICENSE)
