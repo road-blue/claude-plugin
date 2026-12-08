@@ -1,6 +1,6 @@
 # road.blue for Claude Code
 
-Set up [road.blue](https://road-blue-app.fly.dev) on a GitHub repository with Claude Code guiding you. road.blue adds a plain-English code quality comment and a "Code quality" check to every pull request. The analysis runs in your own GitHub Actions, on your own free SonarQube Cloud organization.
+Set up [road.blue](https://road-blue-app.fly.dev) on a GitHub repository with Claude Code guiding you. road.blue brings cutting-edge pipeline tools to your project to raise its quality, robustness and security, and makes them easy: it sets them up, starting with SonarQube Cloud, and interprets what they find in a comment and a "Code quality" check on every pull request. The analysis runs in your own GitHub Actions, on your own free SonarQube Cloud organization.
 
 ## Install
 

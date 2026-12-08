@@ -1,11 +1,11 @@
 ---
 name: setup
-description: Set up road.blue on the current GitHub repository, end to end. Walks the customer through checking the repository is supported, installing the road.blue GitHub App, connecting their own SonarQube Cloud organization, reviewing and merging the "Add code quality checks" pull request, and seeing the first plain-English code quality comment on a pull request. It checks every step with git and the GitHub CLI and resumes wherever the customer left off. Use whenever someone wants to install, set up, connect, finish setting up, or fix the setup of road.blue (also called SafeDeployGithub) or its code quality checks and PR comments, or asks why road.blue has not commented on their pull requests yet.
+description: Set up road.blue on the current GitHub repository, end to end. Walks the customer through checking the repository is supported, installing the road.blue GitHub App, connecting their own SonarQube Cloud organization, reviewing and merging the "Add code quality checks" pull request, and seeing the first road.blue code quality comment on a pull request. It checks every step with git and the GitHub CLI and resumes wherever the customer left off. Use whenever someone wants to install, set up, connect, finish setting up, or fix the setup of road.blue (also called SafeDeployGithub) or its code quality checks and PR comments, or asks why road.blue has not commented on their pull requests yet.
 ---
 
 # Set up road.blue on this repository
 
-road.blue adds a plain-English code quality comment and a "Code quality" check to every pull request. Under the hood it uses SonarQube Cloud, in an organization the customer owns, and runs the analysis in the repository's own GitHub Actions.
+road.blue brings cutting-edge pipeline tools to the customer's project to raise its quality, robustness and security, and makes them easy: it sets them up and interprets what they find in a comment and a "Code quality" check on every pull request. The first tool is SonarQube Cloud, in an organization the customer owns; the analysis runs in the repository's own GitHub Actions.
 
 Your job is to get the customer from nothing to their first road.blue comment, with as little effort and confusion on their side as possible. Some steps happen in their browser (GitHub, SonarQube Cloud, the road.blue platform), so you can't click them yourself: say exactly what to click, open the page for them, then check the result yourself instead of taking their word for it.
 
@@ -170,7 +170,7 @@ If they want the test, ask first, then:
 3. Wait for the comment. Run `status` every minute or so for up to ~8 minutes, until `reporting` shows this pull request with a `commentUrl` and a completed `check`. Then share the comment link and the check's result.
 4. Offer to close the test pull request and delete the branch afterwards.
 
-What the comment contains depends on the installation's plan. **Free** shows SonarQube Cloud's own issue messages, with copyable lists of issues and failing tests. **Pro** adds plain-English explanations of the top issues. Either way, the "Code quality" check passes or fails with the SonarQube quality gate.
+What the comment contains depends on the installation's plan. **Free** shows SonarQube Cloud's own issue messages, with copyable lists of issues and failing tests. **Pro** adds AI interpretation of the top issues: why each one matters and how to fix it. Either way, the "Code quality" check passes or fails with the SonarQube quality gate.
 
 ### 8. Wrap up
 
