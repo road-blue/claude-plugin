@@ -11,10 +11,10 @@ Your job is to get the customer from nothing to their first road.blue comment, w
 
 ## Links
 
-- road.blue platform: https://road-blue-app.fly.dev (sign in, install, connect SonarQube Cloud, see each repository's status)
+- road.blue platform: https://app.road.blue (sign in, install, connect SonarQube Cloud, see each repository's status)
 - GitHub App page: https://github.com/apps/road-blue
 - SonarQube Cloud: https://sonarcloud.io/login, tokens at https://sonarcloud.io/account/access-tokens
-- Security and data handling: https://road-blue-app.fly.dev/security
+- Security and data handling: https://app.road.blue/security
 - road.blue Discord server (help, feature requests, Engineer on demand): https://discord.gg/JSnnpNPs9
 
 To open a link for the customer, use `open <url>` on macOS, `xdg-open <url>` on Linux or `start <url>` on Windows. Always print the link as well, in case the browser does not open.
@@ -82,7 +82,7 @@ Also run `status` now and resume from the step matching its phase:
 
 Explain: the GitHub App is what lets road.blue add the setup pull request, store the SonarQube token as an Actions secret, and comment on pull requests. The customer chooses which repositories it can see.
 
-1. Open https://road-blue-app.fly.dev and ask them to **sign in with GitHub**, using the GitHub account that owns or administers this repository.
+1. Open https://app.road.blue and ask them to **sign in with GitHub**, using the GitHub account that owns or administers this repository.
 2. On the home page, ask them to click **Install the GitHub App**. On GitHub:
    - pick the account that owns this repository (`repository.owner` from `preflight`; for an organization, the organization itself, not their personal account),
    - choose **Only select repositories** and include this repository (or all repositories, if they prefer),
@@ -178,8 +178,8 @@ Briefly tell the customer:
 
 - what is now set up (the app, their SonarQube Cloud organization and project, the workflow, the `SONAR_TOKEN` secret),
 - that other repositories under the same account need only steps 1, 5 and 6: the app and SonarQube connection are already done, and adding a repository to the app's access starts its setup,
-- where to see status and settings: https://road-blue-app.fly.dev (Repositories and Settings pages),
-- how to remove road.blue: uninstall the app on GitHub, and delete the workflow file and `sonar-project.properties`; https://road-blue-app.fly.dev/security says what happens to their data,
+- where to see status and settings: https://app.road.blue (Repositories and Settings pages),
+- how to remove road.blue: uninstall the app on GitHub, and delete the workflow file and `sonar-project.properties`; https://app.road.blue/security says what happens to their data,
 - where to get help: the road.blue Discord server, https://discord.gg/JSnnpNPs9. Mention once, without pushing it, that they can also order a top-tier engineer there to review their code, configure their AI coding tools or fix what the review finds, paid by the hour, until road.blue does these itself.
 
 ## When something goes wrong

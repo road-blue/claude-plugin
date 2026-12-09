@@ -1,11 +1,11 @@
 {
   "name": "road-blue",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Set up road.blue on your GitHub repository: cutting-edge pipeline tools for quality, robustness and security, starting with your own SonarQube Cloud organization, interpreted in a comment and a \"Code quality\" check on every pull request.",
   "author": {
     "name": "road.blue"
   },
-  "homepage": "https://road-blue-app.fly.dev",
+  "homepage": "https://road.blue",
   "keywords": [
     "code-quality",
     "sonarqube",

@@ -1,6 +1,6 @@
 # Troubleshooting road.blue setup
 
-Read the section that matches what you see. The platform's **Repositories** page (https://road-blue-app.fly.dev/repositories) shows each repository's status. For a failed or manual setup it also shows "What happened", the exact reason road.blue recorded. Ask the customer to read it to you when GitHub alone doesn't explain the problem.
+Read the section that matches what you see. The platform's **Repositories** page (https://app.road.blue/repositories) shows each repository's status. For a failed or manual setup it also shows "What happened", the exact reason road.blue recorded. Ask the customer to read it to you when GitHub alone doesn't explain the problem.
 
 | Platform status | Meaning |
 | --- | --- |
