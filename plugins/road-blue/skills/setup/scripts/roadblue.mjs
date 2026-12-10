@@ -20,6 +20,13 @@ const APP_SLUG = "road-blue";
 const SETUP_BRANCH = "safe-deploy-github/setup";
 const QUALITY_WORKFLOW = "safe-deploy-github-quality.yml";
 const QUALITY_WORKFLOW_PATH = `.github/workflows/${QUALITY_WORKFLOW}`;
+const CI_WORKFLOW = "safe-deploy-github-ci.yml";
+const CI_WORKFLOW_PATH = `.github/workflows/${CI_WORKFLOW}`;
+const DEPENDABOT_CONFIG_PATHS = [".github/dependabot.yml", ".github/dependabot.yaml"];
+// Every file road.blue writes starts with this comment; it tells road.blue's Dependabot
+// configuration apart from one the customer already had.
+const ADDED_BY_ROAD_BLUE = "Added by road.blue";
+const DEPENDABOT_LOGIN = "dependabot[bot]";
 const CHECK_RUN_NAME = "Code quality";
 const COMMENT_MARKERS = ["<!-- road.blue:quality-comment -->", "<!-- safe-deploy-github:quality-comment -->"];
 
@@ -221,11 +228,24 @@ function compatibility(snapshot) {
   if (!runner || testFiles === 0) notes.push("No Jest or Vitest tests found: the analysis runs without tests or coverage.");
   else if (!coverage) notes.push("Vitest is used without @vitest/coverage-v8 (or -istanbul): tests run, but coverage is not measured.");
 
+  // What the "CI" workflow would run: the lint and build scripts, and the tests (the test script,
+  // or the runner when there are test files).
+  const hasScript = (name) => typeof scripts[name] === "string" && scripts[name].trim() !== "";
+  const ciRuns = [
+    hasScript("lint") && "lint",
+    (testScript || (runner && testFiles > 0)) && "tests",
+    hasScript("build") && "build",
+  ].filter(Boolean);
+  if (ciRuns.length === 0) {
+    notes.push("No lint, test or build script and no tests: the automatic checks (CI) would have nothing to run, so choose the other services.");
+  }
+
   return {
     supported: true,
     framework,
     packageManager: manager,
     tests: { runner, testFiles, testScript, coverage },
+    ci: { runs: ciRuns },
     notes,
     checked: snapshot.source,
   };
@@ -247,6 +267,35 @@ function preflight() {
   if (!info.canAdmin) ctx.problems.push("not_repository_admin");
   result.compatibility = compatibility(defaultBranchSnapshot(ctx, info.defaultBranch));
   return result;
+}
+
+/** A file's text on the default branch, or null when it isn't there. */
+function fileOnDefault(full, branch, path) {
+  const base64 = gh(["api", `repos/${full}/contents/${path}?ref=${encodeURIComponent(branch)}`, "-q", ".content"]);
+  return base64 === null ? null : Buffer.from(base64, "base64").toString("utf8");
+}
+
+function isFromDependabot(pr) {
+  const login = pr.author?.login ?? "";
+  return login === DEPENDABOT_LOGIN || login === "app/dependabot" || (pr.headRefName ?? "").startsWith("dependabot/");
+}
+
+/**
+ * Whether Dependabot alerts and security updates are on. road.blue can't turn them on (it has no
+ * administration permission), so the customer does it in the repository's settings. Null when
+ * GitHub doesn't say, usually because the account isn't an admin of the repository.
+ */
+function dependabotSettings(full) {
+  // Answers only to an admin: { enabled } then, an error otherwise.
+  const fixes = ghJson(["api", `repos/${full}/automated-security-fixes`]);
+  // 204 when alerts are on, 404 (an error) when they are off or the account can't see them;
+  // a readable security-fixes setting means it can, so the 404 means off.
+  const alertsOn = gh(["api", `repos/${full}/vulnerability-alerts`]) !== null;
+  return {
+    alerts: alertsOn ? true : fixes !== null ? false : null,
+    securityUpdates: typeof fixes?.enabled === "boolean" ? fixes.enabled : null,
+    settingsUrl: `https://github.com/${full}/settings/security_analysis`,
+  };
 }
 
 function roadBlueOnPullRequest(full, pr) {
@@ -275,30 +324,52 @@ function status() {
 
   const setupPrs = ghJson(["pr", "list", "--repo", full, "--head", SETUP_BRANCH, "--state", "all", "--limit", "5", "--json", "number,state,url,title,mergedAt,createdAt"]) ?? [];
   const setupPr = setupPrs.find((p) => p.state === "OPEN") ?? setupPrs.find((p) => p.state === "MERGED") ?? setupPrs[0] ?? null;
-  const workflowOnDefault = gh(["api", `repos/${full}/contents/${QUALITY_WORKFLOW_PATH}?ref=${encodeURIComponent(branch)}`, "-q", ".path"]) !== null;
-  const runs = workflowOnDefault
-    ? ghJson(["run", "list", "--repo", full, "--workflow", QUALITY_WORKFLOW, "--branch", branch, "--limit", "1", "--json", "databaseId,status,conclusion,url,createdAt,event"]) ?? []
-    : [];
-  const defaultBranchRun = runs[0] ?? null;
+
+  // The services road.blue set up, from its files on the default branch.
+  const onDefault = (path) => gh(["api", `repos/${full}/contents/${path}?ref=${encodeURIComponent(branch)}`, "-q", ".path"]) !== null;
+  const dependabotConfig = DEPENDABOT_CONFIG_PATHS.map((path) => fileOnDefault(full, branch, path)).find((file) => file !== null) ?? null;
+  const servicesOnDefault = {
+    ci: onDefault(CI_WORKFLOW_PATH),
+    sonarqube: onDefault(QUALITY_WORKFLOW_PATH),
+    // Only a configuration road.blue wrote: one the customer already had says nothing about the setup.
+    dependabot: dependabotConfig?.includes(ADDED_BY_ROAD_BLUE) ?? false,
+  };
+  const setUpOnDefault = Object.values(servicesOnDefault).some(Boolean);
+  const workflowOnDefault = servicesOnDefault.sonarqube;
+
+  const latestRun = (workflow) =>
+    (ghJson(["run", "list", "--repo", full, "--workflow", workflow, "--branch", branch, "--limit", "1", "--json", "databaseId,status,conclusion,url,createdAt,event"]) ?? [])[0] ?? null;
+  const defaultBranchRun = workflowOnDefault ? latestRun(QUALITY_WORKFLOW) : null;
+  const ciRun = servicesOnDefault.ci ? latestRun(CI_WORKFLOW) : null;
 
   let setupPrChecks = null;
+  let setupPrFiles = null;
   if (setupPr?.state === "OPEN") {
     setupPrChecks = ghJson(["pr", "checks", String(setupPr.number), "--repo", full, "--json", "name,state,bucket,link"]);
+    setupPrFiles = ghJson(["pr", "view", String(setupPr.number), "--repo", full, "--json", "files", "-q", "[.files[].path]"]);
   }
 
   let reporting = null;
   if (workflowOnDefault || setupPr) {
-    const prs = ghJson(["pr", "list", "--repo", full, "--state", "all", "--limit", "5", "--json", "number,url,headRefOid,headRefName"]) ?? [];
+    const prs = ghJson(["pr", "list", "--repo", full, "--state", "all", "--limit", "5", "--json", "number,url,headRefOid,headRefName,author"]) ?? [];
     for (const pr of prs) {
+      // Dependabot's pull requests get a neutral check and no comment, on purpose: skip them.
+      if (isFromDependabot(pr)) continue;
       reporting = roadBlueOnPullRequest(full, pr);
       if (reporting) break;
     }
   }
 
+  const dependabot = servicesOnDefault.dependabot || setupPrFiles?.some((path) => DEPENDABOT_CONFIG_PATHS.includes(path)) || dependabotConfig !== null
+    ? dependabotSettings(full)
+    : null;
+
   let phase;
-  if (!setupPr && !workflowOnDefault) phase = "not_set_up";
-  else if (setupPr?.state === "OPEN" && !workflowOnDefault) phase = "setup_pr_open";
-  else if (setupPr?.state === "CLOSED" && !workflowOnDefault) phase = "setup_pr_closed";
+  if (!setupPr && !setUpOnDefault) phase = "not_set_up";
+  else if (setupPr?.state === "OPEN" && !setUpOnDefault) phase = "setup_pr_open";
+  else if (setupPr?.state === "CLOSED" && !setUpOnDefault) phase = "setup_pr_closed";
+  // Without SonarQube Cloud there is no first analysis to wait for: merged means done.
+  else if (!workflowOnDefault) phase = "active";
   else if (!defaultBranchRun || defaultBranchRun.status !== "completed") phase = "first_analysis_running";
   else if (defaultBranchRun.conclusion !== "success") phase = "first_analysis_failed";
   else phase = "active";
@@ -309,9 +380,14 @@ function status() {
     defaultBranch: branch,
     mergeMethods: info.mergeMethods,
     setupPr,
+    setupPrFiles,
     setupPrChecks,
+    servicesOnDefault,
+    existingDependabotConfig: dependabotConfig !== null && !servicesOnDefault.dependabot,
     workflowOnDefault,
     defaultBranchRun,
+    ciRun,
+    dependabot,
     reporting,
     problems: ctx.problems,
   };

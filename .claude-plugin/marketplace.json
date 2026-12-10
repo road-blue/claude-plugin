@@ -8,7 +8,7 @@
     {
       "name": "road-blue",
       "source": "./plugins/road-blue",
-      "description": "Set up road.blue on your GitHub repository, guided step by step: install the GitHub App, connect SonarQube Cloud, merge the setup pull request and see your first code quality comment."
+      "description": "Set up road.blue on your GitHub repository, guided step by step: install the GitHub App, choose the services (automatic checks, SonarQube Cloud, Dependabot), connect SonarQube Cloud if you chose it, merge the setup pull request and see it work on a pull request."
     }
   ]
 }

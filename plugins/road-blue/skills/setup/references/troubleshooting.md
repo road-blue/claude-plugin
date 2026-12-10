@@ -4,22 +4,28 @@ Read the section that matches what you see. The platform's **Repositories** page
 
 | Platform status | Meaning |
 | --- | --- |
+| Choose services | Nothing runs until the customer chooses what to set up on this repository, on the same page: step 3. |
 | Queued | Setup starts shortly. |
-| Waiting for SonarQube Cloud | The GitHub account has no working SonarQube Cloud connection yet: do step 4. |
-| Setting up | road.blue is creating the SonarQube project, webhook, secret and setup pull request. It retries a few times on its own if a step fails. |
-| Setup pull request open | Merge the "Add code quality checks" pull request. This status stays until the first analysis on the default branch arrives. |
-| Active | Done: pull requests get comments. |
+| Waiting for SonarQube Cloud | SonarQube Cloud was chosen, and the GitHub account has no working connection yet: do steps 4 and 5. |
+| Setting up | road.blue is preparing the setup pull request with the chosen services (with SonarQube Cloud, also its project, webhook and secret). It retries a few times on its own if a step fails. |
+| Setup pull request open | Merge the "Add code quality checks" pull request. With SonarQube Cloud, this status stays until the first analysis on the default branch arrives. |
+| Active | Done: the chosen services run on every pull request. |
 | Setup failed | A step failed. "What happened" says which; fix the cause, then click **Retry setup**. |
-| Needs manual setup | The repository isn't supported (see below). **Retry setup** is offered after a fix. |
+| Needs manual setup | The repository isn't supported (see below), or the automatic checks were chosen with nothing to run. **Retry setup** is offered after a fix. |
+
+While the status is Choose services, Waiting for SonarQube Cloud, Setup failed or Needs manual setup, **Change services** on the Repositories page changes the chosen services and starts the setup again. Once the setup pull request is open, the choice is fixed.
 
 ## Contents
 
 - Unsupported repositories
+- Nothing for the automatic checks to run
 - Setup did not open a pull request
 - SonarQube Cloud rejects the token
 - The SonarQube Cloud scan fails in the workflow
+- The "CI" check fails
 - The repository stays "Setup pull request open" after merging
 - A pull request has no road.blue comment
+- Dependabot
 - Several GitHub accounts or organizations
 
 ## Unsupported repositories
@@ -36,14 +42,20 @@ Automatic setup supports one JavaScript or TypeScript app per repository: Next.j
 
 For the unsupported cases, the honest answer is: automatic setup can't do this repository today. They can ask on the road.blue Discord server (https://discord.gg/J5MRdmk24W) for help with a manual setup, or add SonarQube Cloud's scanner to their own workflow by following SonarQube Cloud's documentation (road.blue's comments won't appear then). Don't try to make the repository look supported, for example by hiding workspaces: setup would fail later, or analyze the wrong code.
 
+## Nothing for the automatic checks to run
+
+"Needs manual setup" with "We found nothing for CI to run": the automatic checks were chosen, but the root `package.json` has no `lint`, `test` or `build` script and there are no tests. The `ci.runs` list from `preflight` is empty. Either add one of these scripts on the default branch, or use **Change services** to choose other services. Either starts the setup again.
+
 ## Setup did not open a pull request
 
-`status` stays at `not_set_up` after connecting SonarQube Cloud. Go through these in order:
+`status` stays at `not_set_up` after choosing the services (or after connecting SonarQube Cloud). Go through these in order:
 
-1. **Is this repository in the app's access?** If they chose "Only select repositories" without this one, setup never starts. They add it on GitHub: Settings → Applications (or the organization's Settings → GitHub Apps) → road.blue → Configure → Repository access. Adding it starts setup.
-2. **Was the SonarQube connection saved for the right account?** The connection belongs to the GitHub account or organization where the app is installed. If they have several, the platform lists the accounts that still need SonarQube Cloud; this repository's owner must show "SonarQube Cloud: Connected".
-3. **What does the Repositories page say?** "Setting up" for more than a few minutes means road.blue is retrying a failing step: the "What happened" text says which. "Setup failed" or "Needs manual setup": see the other sections.
-4. **The files are already on the default branch.** If `status` shows `workflowOnDefault: true`, there's no pull request to merge: continue at step 6.
+1. **Is this repository in the app's access?** If they chose "Only select repositories" without this one, setup never starts. They add it on GitHub: Settings → Applications (or the organization's Settings → GitHub Apps) → road.blue → Configure → Repository access. Adding it puts it on the Repositories page.
+2. **Were the services chosen?** A repository showing "Choose services" waits for the customer: step 3.
+3. **With SonarQube Cloud: was the connection saved for the right account?** The connection belongs to the GitHub account or organization where the app is installed. If they have several, the platform lists the accounts that still need SonarQube Cloud; this repository's owner must show "SonarQube Cloud: Connected".
+4. **What does the Repositories page say?** "Setting up" for more than a few minutes means road.blue is retrying a failing step: the "What happened" text says which. "Setup failed" or "Needs manual setup": see the other sections.
+5. **The files are already on the default branch.** If `status.servicesOnDefault` shows the chosen services, there's no pull request to merge: continue at step 7 (with SonarQube Cloud) or step 8.
+6. **Only Dependabot, and the repository already has a configuration.** road.blue keeps the existing `.github/dependabot.yml` and has nothing to add, so it marks the repository Active without a pull request (`status.existingDependabotConfig: true`). Only the Dependabot settings from step 6 are left.
 
 ## SonarQube Cloud rejects the token
 
@@ -63,6 +75,10 @@ Open the failed run: `gh run view <id> --repo <owner/repo> --log-failed`. The us
 - **Failing tests do not fail the workflow.** The test step continues on error, and road.blue lists the failing tests in the pull request comment.
 - **Pull requests from forks are skipped on purpose**: they can't read the secret.
 
+## The "CI" check fails
+
+The "CI" workflow runs the repository's own lint, tests and build, and a failing step fails the check: that's its job. Open the run: `gh run view <id> --repo <owner/repo> --log-failed` (`status.ciRun` has the latest on the default branch). The cause is in the project, not in road.blue: a lint error, a failing test, a build error, or dependencies that won't install from the lockfile. Help the customer fix it like any other failing build. Unlike the "Code quality" workflow, CI installs dependencies with their lifecycle scripts on, as the project's own build needs them.
+
 ## The repository stays "Setup pull request open" after merging
 
 That status lasts until SonarQube Cloud's analysis of the default branch reaches road.blue. Check `status.defaultBranchRun`:
@@ -78,6 +94,15 @@ That status lasts until SonarQube Cloud's analysis of the default branch reaches
 - The "Code quality" workflow must have run on the pull request's latest commit: `gh pr checks <number> --repo <owner/repo>`. The comment comes a little after the SonarQube scan finishes, once SonarQube Cloud has processed the analysis.
 - A "Code quality" check from the road.blue app with no comment yet usually means the analysis is still processing: wait a minute and run `status` again.
 - Pull requests opened before the setup was merged get the comment on their next push.
+- The comment comes only with the code quality review. With only the automatic checks or Dependabot, pull requests get the "CI" check and no road.blue comment.
+- Dependabot's pull requests never get the comment: GitHub doesn't give them the `SONAR_TOKEN` secret, so the analysis is skipped and road.blue posts a neutral "Code quality" check, "Analysis skipped for a Dependabot pull request". The automatic checks still run on them.
+
+## Dependabot
+
+- **No Dependabot pull requests yet.** Dependabot checks once a week, and waits three days after a release before proposing it. Nothing to update means no pull request. The repository's **Insights → Dependency graph → Dependabot** tab shows when it last checked and any errors.
+- **No alerts.** Alerts and security updates are a repository setting road.blue can't change: `status.dependabot` shows them, and `status.dependabot.settingsUrl` is where the customer turns them on.
+- **The repository already had a `dependabot.yml`.** road.blue keeps it as it is. Its own configuration starts with "Added by road.blue"; `status.existingDependabotConfig: true` means the one on the default branch is the customer's.
+- **Dependabot pull requests have a neutral "Code quality" check.** On purpose: see "A pull request has no road.blue comment".
 
 ## Several GitHub accounts or organizations
 
