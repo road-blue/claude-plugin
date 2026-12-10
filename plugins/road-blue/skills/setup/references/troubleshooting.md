@@ -34,7 +34,7 @@ Automatic setup supports one JavaScript or TypeScript app per repository: Next.j
 | `monorepo` | Workspaces, turbo/nx/lerna/rush, or packages under `apps/` or `packages/`. Not supported yet. |
 | `no_package_json` | Not a JavaScript/TypeScript project at the root. Not supported yet. |
 
-For the unsupported cases, the honest answer is: automatic setup can't do this repository today. They can ask on the road.blue Discord server (https://discord.gg/JSnnpNPs9) for help with a manual setup, or add SonarQube Cloud's scanner to their own workflow by following SonarQube Cloud's documentation (road.blue's comments won't appear then). Don't try to make the repository look supported, for example by hiding workspaces: setup would fail later, or analyze the wrong code.
+For the unsupported cases, the honest answer is: automatic setup can't do this repository today. They can ask on the road.blue Discord server (https://discord.gg/J5MRdmk24W) for help with a manual setup, or add SonarQube Cloud's scanner to their own workflow by following SonarQube Cloud's documentation (road.blue's comments won't appear then). Don't try to make the repository look supported, for example by hiding workspaces: setup would fail later, or analyze the wrong code.
 
 ## Setup did not open a pull request
 

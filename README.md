@@ -40,7 +40,7 @@ If you stop halfway, run `/road-blue:setup` again: it picks up where you left of
 
 ## Help, and engineers on demand
 
-Questions, setup help and feature requests: the [road.blue Discord server](https://discord.gg/JSnnpNPs9).
+Questions, setup help and feature requests: the [road.blue Discord server](https://discord.gg/J5MRdmk24W).
 
 road.blue's next services are AI reviews, then AI harness configuration (setting up the AI coding tools you build with so they write code that passes review), then AI fixes. Until they are in road.blue, you can order a top-tier engineer on the Discord server to do any of them on your repository, paid by the hour.
 
