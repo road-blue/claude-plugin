@@ -1,7 +1,7 @@
 {
   "name": "road-blue",
-  "version": "0.1.6",
-  "description": "Set up road.blue on your GitHub repository: cutting-edge pipeline tools for quality, robustness and security, starting with your own SonarQube Cloud organization, interpreted in a comment and a \"Code quality\" check on every pull request.",
+  "version": "0.2.0",
+  "description": "Set up road.blue on your GitHub repository: cutting-edge pipeline tools for quality, robustness and security, chosen per repository: automatic lint, test and build checks, a SonarQube Cloud code quality and security review interpreted in a comment and a \"Code quality\" check on every pull request, and Dependabot dependency updates and alerts.",
   "author": {
     "name": "road.blue"
   },
@@ -9,6 +9,8 @@
   "keywords": [
     "code-quality",
     "sonarqube",
+    "dependabot",
+    "ci",
     "github",
     "pull-requests",
     "setup"
